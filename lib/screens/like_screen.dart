@@ -69,36 +69,73 @@ class _LikesScreenState extends State<LikesScreen> {
       itemCount: users.length,
       itemBuilder: (context, index) {
         final user = users[index];
-        return GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => ProfileDetailScreen(user: user)),
-            );
-          },
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(15),
-              image: DecorationImage(
-                image: user.img.startsWith('http')
-                    ? NetworkImage(user.img)
-                    : AssetImage(user.img) as ImageProvider,
-                fit: BoxFit.cover,
-              ),
-            ),
-            child: Align(
-              alignment: Alignment.bottomLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Text("${user.name}, ${user.age}",
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        shadows: [
-                          Shadow(blurRadius: 10, color: Colors.black)
-                        ])),
+        final String imageUrl = (user.img.isNotEmpty)
+            ? user.img
+            : (user.images.isNotEmpty ? user.images[0] : '');
+        final bool isSuperLike = (user as dynamic).likeType == 'superlike';
+
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(15),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => ProfileDetailScreen(user: user)),
+                );
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  border: isSuperLike
+                      ? Border.all(color: Colors.blueAccent, width: 3)
+                      : null,
+                  image: DecorationImage(
+                    image: imageUrl.startsWith('http')
+                        ? NetworkImage(imageUrl)
+                        : const AssetImage('assets/images/profile.png')
+                            as ImageProvider,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (isSuperLike)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
+                            margin: const EdgeInsets.only(bottom: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.blueAccent,
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            child: const Text(
+                              "SUPER LIKE",
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        Text("${user.name}, ${user.age}",
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                shadows: [
+                                  Shadow(blurRadius: 10, color: Colors.black)
+                                ])),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

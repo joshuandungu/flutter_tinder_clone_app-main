@@ -392,4 +392,26 @@ router.get('/call/token', auth, (req, res) => {
     const uid = req.query.uid || 0;
     const role = RtcRole.PUBLISHER;
     const expirationTimeInSeconds = 3600; // 1 hour
-    const currentTimestamp = Math.floor(Date.now() / 100
+    const currentTimestamp = Math.floor(Date.now() / 1000);
+    const privilegeExpiredTs = currentTimestamp + expirationTimeInSeconds;
+
+    const appId = process.env.AGORA_APP_ID;
+    const appCertificate = process.env.AGORA_APP_CERTIFICATE;
+
+    if (!appId || !appCertificate || appId === 'your_agora_app_id') {
+        return res.status(500).json({ message: 'Agora credentials are not configured on the server' });
+    }
+
+    const token = RtcTokenBuilder.buildTokenWithUid(
+        appId,
+        appCertificate,
+        channelName,
+        uid,
+        role,
+        privilegeExpiredTs
+    );
+
+    res.json({ token });
+});
+
+module.exports = router;

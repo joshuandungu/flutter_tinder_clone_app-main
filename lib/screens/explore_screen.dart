@@ -333,7 +333,6 @@ class _ExploreScreenState extends State<ExploreScreen>
                 ),
                 onSwipe: (previousIndex, currentIndex, direction) async {
                   String action = 'pass';
-
                   if (direction == CardSwiperDirection.right) {
                     action = 'like';
                   } else if (direction == CardSwiperDirection.top) {
@@ -345,7 +344,7 @@ class _ExploreScreenState extends State<ExploreScreen>
                     action,
                   );
 
-                  // Ensure the widget is still in the tree before showing UI notifications
+                  // Check if the widget is still in the tree before showing UI notifications
                   if (isMatch && mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
@@ -379,6 +378,7 @@ class _ExploreScreenState extends State<ExploreScreen>
                 if (itemsTemp.isEmpty || isLoading) return;
 
                 if (index == 0) {
+                  // Refresh logic
                   setState(() => isLoading = true);
                   _loadData();
                 } else if (index == 1) {
